@@ -1,0 +1,13 @@
+model,ClimateZone,n_rows,rain_rate_pct,pr_auc,roc_auc,brier_score,f1,mcc
+LogReg (Raw),Tropical / Subtropical,1036,29.83,0.7415,0.8592,0.1357,0.6737,0.5246
+LogReg (Raw),Temperate Coastal,3449,25.72,0.6679,0.8355,0.1329,0.6131,0.4721
+LogReg (Raw),Temperate Inland,2762,16.62,0.6558,0.8651,0.0904,0.5904,0.5071
+LogReg (Raw),Arid / Semi-Arid,1219,8.86,0.5733,0.8839,0.0545,0.5437,0.5024
+LogReg (Stage 4),Tropical / Subtropical,1036,29.83,0.7956,0.8839,0.1206,0.6888,0.5407
+LogReg (Stage 4),Temperate Coastal,3449,25.72,0.7234,0.8674,0.1186,0.6724,0.5485
+LogReg (Stage 4),Temperate Inland,2762,16.62,0.7073,0.8959,0.0817,0.6304,0.5539
+LogReg (Stage 4),Arid / Semi-Arid,1219,8.86,0.615,0.9154,0.0519,0.5657,0.5302
+CatBoost (Stage 4),Tropical / Subtropical,1036,29.83,0.8087,0.8957,0.1156,0.7147,0.5839
+CatBoost (Stage 4),Temperate Coastal,3449,25.72,0.7787,0.894,0.1067,0.6989,0.5927
+CatBoost (Stage 4),Temperate Inland,2762,16.62,0.7526,0.9148,0.0742,0.6743,0.6066
+CatBoost (Stage 4),Arid / Semi-Arid,1219,8.86,0.6238,0.9157,0.0511,0.5758,0.5412

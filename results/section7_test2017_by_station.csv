@@ -1,0 +1,50 @@
+Location,ClimateZone,has_sunshine_sensor,n_rows,rain_rate_pct,lr4_pr_auc,cb_pr_auc,cb_roc_auc,cb_brier,cb_f1
+Adelaide,Temperate Coastal,True,173,15.61,0.7885,0.8384,0.9584,0.0592,0.7234
+Albany,Temperate Coastal,True,165,23.64,0.7229,0.7671,0.8838,0.1059,0.6667
+Albury,Temperate Inland,False,171,11.7,0.7288,0.8413,0.9619,0.0475,0.766
+AliceSprings,Arid / Semi-Arid,True,171,4.09,0.3918,0.3821,0.9373,0.0349,0.4706
+BadgerysCreek,Temperate Inland,False,175,23.43,0.7641,0.7972,0.9139,0.0962,0.6897
+Ballarat,Temperate Inland,False,176,17.61,0.715,0.666,0.9023,0.0899,0.6567
+Bendigo,Temperate Inland,False,172,12.21,0.7535,0.7838,0.9335,0.0521,0.6667
+Brisbane,Tropical / Subtropical,True,171,16.96,0.5965,0.656,0.8626,0.1063,0.5479
+Cairns,Tropical / Subtropical,True,176,42.05,0.8146,0.8431,0.8482,0.1503,0.7317
+Canberra,Temperate Inland,True,174,15.52,0.7184,0.7495,0.908,0.0759,0.6667
+Cobar,Arid / Semi-Arid,True,173,9.25,0.5378,0.5792,0.8623,0.0582,0.5833
+CoffsHarbour,Temperate Coastal,True,176,36.93,0.7196,0.8325,0.8624,0.1367,0.7347
+Dartmoor,Temperate Coastal,True,175,22.29,0.7983,0.8256,0.9291,0.0864,0.7
+Darwin,Tropical / Subtropical,True,175,39.43,0.933,0.9492,0.9643,0.0867,0.8824
+GoldCoast,Tropical / Subtropical,False,171,27.49,0.7033,0.7668,0.8567,0.1347,0.6364
+Hobart,Temperate Coastal,True,176,18.18,0.6668,0.7042,0.8678,0.0928,0.5926
+Katherine,Tropical / Subtropical,False,170,30.0,0.8982,0.8896,0.9484,0.0963,0.7551
+Launceston,Temperate Inland,False,172,16.86,0.6717,0.7603,0.8987,0.0753,0.6552
+Melbourne,Temperate Coastal,True,176,19.32,0.5669,0.689,0.8403,0.1044,0.5862
+MelbourneAirport,Temperate Coastal,True,176,17.61,0.6236,0.6758,0.9021,0.0894,0.6441
+Mildura,Arid / Semi-Arid,True,176,6.25,0.7068,0.7106,0.9609,0.0312,0.5556
+Moree,Arid / Semi-Arid,True,176,12.5,0.6096,0.6271,0.8802,0.0737,0.5652
+MountGambier,Temperate Coastal,True,169,22.49,0.814,0.8514,0.9429,0.08,0.716
+MountGinini,Temperate Inland,False,176,21.59,0.6856,0.7777,0.9026,0.097,0.6591
+Newcastle,Temperate Coastal,False,166,30.12,0.6057,0.7009,0.8386,0.1483,0.6792
+Nhil,Temperate Inland,False,176,10.8,0.7924,0.8134,0.9574,0.0447,0.6857
+NorahHead,Temperate Coastal,False,176,37.5,0.7723,0.8454,0.8847,0.1295,0.7397
+NorfolkIsland,Temperate Coastal,True,153,32.68,0.7776,0.7505,0.8594,0.138,0.6923
+Nuriootpa,Temperate Inland,True,175,16.0,0.7548,0.7651,0.9295,0.071,0.6667
+PearceRAAF,Temperate Inland,True,171,12.87,0.7596,0.8137,0.9149,0.0526,0.6977
+Penrith,Temperate Inland,False,171,19.88,0.8079,0.8238,0.9277,0.0774,0.7027
+Perth,Temperate Coastal,True,176,14.77,0.6237,0.7007,0.8964,0.0693,0.7083
+PerthAirport,Temperate Coastal,True,176,13.07,0.619,0.6906,0.9011,0.0609,0.6818
+Portland,Temperate Coastal,True,176,28.41,0.8099,0.7978,0.8927,0.1154,0.6731
+Richmond,Temperate Inland,False,175,23.43,0.8055,0.8447,0.9356,0.0791,0.7586
+Sale,Temperate Inland,True,175,14.29,0.5445,0.6897,0.9232,0.0737,0.5882
+SalmonGums,Arid / Semi-Arid,False,174,14.94,0.6337,0.627,0.8654,0.0891,0.4889
+Sydney,Temperate Coastal,True,176,32.95,0.8047,0.8416,0.91,0.117,0.7563
+SydneyAirport,Temperate Coastal,True,173,29.48,0.7491,0.8051,0.8983,0.1156,0.6949
+Townsville,Tropical / Subtropical,True,173,22.54,0.6743,0.6746,0.8546,0.1185,0.6118
+Tuggeranong,Temperate Inland,False,175,16.57,0.7036,0.732,0.9256,0.0782,0.6562
+Uluru,Arid / Semi-Arid,False,174,9.77,0.8077,0.7907,0.9828,0.047,0.6897
+WaggaWagga,Temperate Inland,True,154,13.64,0.5801,0.687,0.9245,0.074,0.6122
+Walpole,Temperate Coastal,False,172,30.81,0.7939,0.8037,0.8968,0.1253,0.7551
+Watsonia,Temperate Inland,True,174,18.97,0.6318,0.675,0.8541,0.1017,0.623
+Williamtown,Temperate Coastal,True,176,34.09,0.6308,0.7524,0.8568,0.1452,0.6923
+Witchcliffe,Temperate Coastal,False,176,24.43,0.8233,0.8244,0.9099,0.0947,0.7073
+Wollongong,Temperate Coastal,False,167,31.14,0.7626,0.8041,0.8644,0.1256,0.6796
+Woomera,Arid / Semi-Arid,True,175,5.14,0.7217,0.7689,0.9451,0.0237,0.7368

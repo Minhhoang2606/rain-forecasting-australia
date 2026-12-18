@@ -1,0 +1,21 @@
+feature,mean_abs_shap,group
+Humidity3pm,0.4911859333273657,Raw Observation
+nbr_Sunshine,0.37989054317654114,Spatial Neighbor
+WindGustSpeed,0.3476248994426215,Raw Observation
+nbr_Humidity3pm,0.2919363159587738,Spatial Neighbor
+nbr_Pressure3pm,0.24041617999737944,Spatial Neighbor
+Sunshine,0.22094912166229108,Raw Observation
+RainToday,0.18294052007904613,Raw Observation
+Cloud3pm,0.1749293906445396,Raw Observation
+Pressure3pm_delta1d,0.16079039490748412,Lag / Rolling
+Pressure3pm,0.15567543240119522,Raw Observation
+Humidity3pm_delta1d,0.13487136419564147,Lag / Rolling
+Location,0.12942981120591052,Raw Observation
+Longitude,0.11234172424503482,Spatial Neighbor
+nbr_PressureDiff,0.10319498334523747,Spatial Neighbor
+Latitude,0.09972265628762227,Spatial Neighbor
+TempDiff,0.07954482835207599,Intra-day Delta / Season
+TempRange,0.07635550182893658,Intra-day Delta / Season
+Humidity9am,0.07045850175913194,Raw Observation
+Rainfall,0.06805098889333389,Raw Observation
+nbr_Rainfall,0.06386300566380662,Spatial Neighbor

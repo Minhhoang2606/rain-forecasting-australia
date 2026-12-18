@@ -1,0 +1,58 @@
+{
+  "include_wind_vecs_for_trees": true,
+  "top_tree_family": "CatBoost",
+  "calibration_method": "none",
+  "best_models": {
+    "Logistic Regression (Stage 4)": {
+      "params": {
+        "C": 1.0
+      },
+      "best_thresh": 0.295,
+      "val_pr_auc": 0.7461
+    },
+    "HistGradientBoosting": {
+      "params": {
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 50,
+        "l2_regularization": 2.0
+      },
+      "best_thresh": 0.3,
+      "val_pr_auc": 0.7774
+    },
+    "LightGBM": {
+      "params": {
+        "n_estimators": 722,
+        "learning_rate": 0.03,
+        "num_leaves": 63,
+        "min_child_samples": 60,
+        "colsample_bytree": 0.75,
+        "reg_lambda": 5.0
+      },
+      "best_thresh": 0.34,
+      "val_pr_auc": 0.7808
+    },
+    "XGBoost": {
+      "params": {
+        "n_estimators": 1113,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_child_weight": 30,
+        "colsample_bytree": 0.75,
+        "reg_lambda": 5.0
+      },
+      "best_thresh": 0.365,
+      "val_pr_auc": 0.78
+    },
+    "CatBoost": {
+      "params": {
+        "iterations": 1314,
+        "depth": 8,
+        "l2_leaf_reg": 12.0,
+        "learning_rate": 0.04
+      },
+      "best_thresh": 0.355,
+      "val_pr_auc": 0.7823
+    }
+  }
+}

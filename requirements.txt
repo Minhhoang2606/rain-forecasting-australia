@@ -1,0 +1,13 @@
+# Core scientific and visualization stack
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.6
+matplotlib>=3.9
+seaborn>=0.13
+
+# Gradient boosting and model interpretability (Stack 1)
+lightgbm>=4.0
+xgboost-cpu>=3.0
+catboost>=1.2
+shap>=0.46
+numba>=0.60
