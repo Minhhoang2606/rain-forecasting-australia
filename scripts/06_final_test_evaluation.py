@@ -59,7 +59,7 @@ def build_raw_logreg_pipeline() -> Pipeline:
 
 
 def classify_feature_group(name: str) -> str:
-    """Map Stage 4 feature names into four human-readable origin groups for SHAP plots."""
+    """Map Stage 4 feature names into five human-readable origin groups for SHAP plots."""
     if name.startswith("nbr_") or name in ("Latitude", "Longitude"):
         return "Spatial Neighbor"
     if "_lag" in name or "_roll3d_" in name or "_delta1d" in name:

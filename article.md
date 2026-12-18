@@ -103,7 +103,7 @@ Missingness in `weatherAUS.csv` is severe, uneven, and—most importantly—**no
   - *Predictors (preserve all 49 stations):* Avoid complete-case `dropna()`, and retain high-missingness columns (`Sunshine`, `Cloud9am`, `Cloud3pm`, `Evaporation`) since Section 2.5 shows several carry top predictive signal where recorded.
   - *Model-specific strategy:* Keep native `NaN`s for tree-based models; for Logistic Regression, impute strictly within the training split—starting with simple median/`"Missing"` imputation in Section 4's raw baseline, then evaluating hierarchical `(Location, Month)` imputation paired with explicit `<col>_is_missing` flags in Section 5.
 
-![Station-by-feature missingness heatmap](figures/fig2_1_missingness_heatmap.png)
+![Station-by-feature missingness heatmap](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_1_missingness_heatmap.png)
 
 ### 2.2 Temporal Discontinuities & Uneven Station Coverage
 
@@ -116,7 +116,7 @@ Daily weather series are rarely unbroken grids, and `weatherAUS.csv` has three s
   - *Action on the three missing months (`2011-04`, `2012-12`, `2013-02`):* We **leave the 89 absent days excluded**—never fabricating observations or target labels (`7–8` other Aprils, Decembers, and Februaries remain in the training set). When engineering $k$-day lag features in Section 5, we guard every shift directly against the calendar using `Date.diff(k).dt.days == k` (masking cross-gap shifts to `NaN` via `.where()`), and use calendar-aware `.rolling("3D", on="Date")` for rolling windows—requiring zero synthetic rows.
   - *Split safety:* All `143` multi-day gaps occur inside the `<= 2015` training period; both `2016` (Validation) and `2017` (Test) have **`0` calendar gaps** (`max_gap = 1` day across all 49 stations).
 
-![Monthly observation timeline](figures/fig2_2_monthly_timeline.png)
+![Monthly observation timeline](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_2_monthly_timeline.png)
 
 To make the calendar-gap trap concrete, the figure below contrasts naive `.shift(1)` against a date-checked `.shift(1)` on real `Sydney` observations around `2011-04` (`2011-03-28` to `2011-05-05`), implemented in four lines per station:
 
@@ -127,7 +127,7 @@ is_prev_day = station["Date"].diff(1).dt.days == 1
 station["Pressure3pm_lag1"] = station["Pressure3pm"].shift(1).where(is_prev_day)
 ```
 
-![Naive shift(1) vs. date-checked lag calculation on Sydney Pressure3pm](figures/fig2_2b_gap_safe_lag.png)
+![Naive shift(1) vs. date-checked lag calculation on Sydney Pressure3pm](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_2b_gap_safe_lag.png)
 
 ### 2.3 Class Imbalance, Regional Heterogeneity & Target Threshold
 
@@ -136,7 +136,7 @@ Across the `142,193` labeled rows, **`RainTomorrow == "Yes"` occurs in `22.42%`*
 1. **A >5× climate spread across Australia:** Arid inland stations rarely exceed `1.0 mm` (`Woomera`: **`6.8%`**, `Uluru`: **`7.6%`**, `AliceSprings`: **`8.1%`**), whereas southern coastal and tropical stations rain more than five times as often (`Portland`: **`36.5%`**, `Walpole`: **`33.7%`**, `Cairns`: **`31.8%`**). A single global accuracy score (`77.58%` for predicting always `"No"`) hides poor recall or miscalibration across individual climate zones.
 2. **Trace rainfall falls on the `"No"` side of `1.0 mm`:** Exactly **`19,239` rows** record positive drizzle (`0 < Rainfall <= 1.0 mm`) yet are labeled `"No"` under the strict `> 1.0 mm` threshold (`RainToday == "Yes"` begins at `1.1 mm`). Borderline `0.5`–`1.5 mm` events are therefore an expected source of irreducible classification noise.
 
-![RainTomorrow positive rate by station](figures/fig2_3_station_rain_rates.png)
+![RainTomorrow positive rate by station](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_3_station_rain_rates.png)
 
 ### 2.4 Measurement Quirks & Distributional Skew
 
@@ -162,7 +162,7 @@ To tame this skew without losing zeros, we use **`log1p(x)`**, defined as $\oper
 - **Why trees do not need it:** Decision trees and gradient-boosted trees only evaluate rank-ordered thresholds ($x > c$), so any strictly increasing transformation leaves their splits unchanged. Accordingly, we keep raw scales for tree models and reserve `log1p` as a linear-model transform in Section 5.
 - **Why `log1p(Rainfall)` still shows skew (`2.04`):** Because `64.05%` of values sit at a single zero point mass, no monotonic transform can eliminate overall skew; among **positive rain days (`Rainfall > 0`, `35.95%`)**, `log1p` reduces skew sharply from **`6.39` to `0.76`**. Because Logistic Regression does not assume normally distributed inputs—only well-behaved log-odds without extreme outlier leverage—pairing `log1p(Rainfall)` with binary rain indicators (`HasAnyRain = Rainfall > 0` alongside `RainToday`) forms a clean two-part ("hurdle") representation.
 
-![Raw vs. log1p distributions of Rainfall and Evaporation](figures/fig2_4_skew_distributions.png)
+![Raw vs. log1p distributions of Rainfall and Evaporation](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_4_skew_distributions.png)
 
 ### 2.5 Predictive Signal & Feature–Target Relationships
 
@@ -173,7 +173,7 @@ Evaluating labeled rows (`n = 142,193`) uncovers the central modeling tension of
 - **Persistence signal:** Simply knowing `RainToday` shifts tomorrow's rain probability more than threefold—`P(RainTomorrow = Yes | RainToday = No) = 15.19%` versus `P(RainTomorrow = Yes | RainToday = Yes) = 46.41%`.
 - **Opposite `Location × Month` seasonality:** Australia's climates follow inverted seasonal cycles. `Darwin` peaks in the January monsoon (`64.5%` rain rate in Jan vs. `0.0%` in Jul), `Perth` peaks in the July Mediterranean winter (`43.0%` in Jul vs. `6.8%` in Jan), and `Sydney` rains relatively steadily year-round (`23.3%`–`34.8%`). Linear models without `Location × Month` interactions cannot represent these opposing seasonal curves.
 
-![Key predictive signals and opposite regional seasonality](figures/fig2_5_predictive_signals.png)
+![Key predictive signals and opposite regional seasonality](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig2_5_predictive_signals.png)
 
 ### Section 2 Takeaways for Modeling
 
@@ -213,7 +213,7 @@ Two seasonal details stand out in this split:
 - **Full-year validation (`2016`):** Spans all 12 months with zero calendar gaps, making it ideal for hyperparameter tuning, probability calibration, and decision-threshold selection.
 - **Six-month test window (`2017`):** Because the archive ends on `2017-06-25`, the held-out test set covers **January–June** only. Comparing the same `Jan–Jun` window in Train (`22.17%`) and Validation (`22.33%`) confirms that `2017`'s `20.82%` rain rate reflects natural year-to-year climate variability combined with partial-year coverage rather than a data artifact.
 
-![Chronological train, validation, and test split timeline](figures/fig3_1_chronological_split.png)
+![Chronological train, validation, and test split timeline](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig3_1_chronological_split.png)
 
 ### 3.3 Evaluation Metric Suite & Regional Disaggregation
 
@@ -287,7 +287,9 @@ Three clear conclusions emerge immediately from this benchmark:
 - **Logistic Regression is a strong, well-calibrated linear baseline:** Even without any feature engineering, Logistic Regression more than doubles Persistence's `PR-AUC` (`0.3322 → 0.6982`), lifts `ROC-AUC` from `0.6379 → 0.8581`, and tracks the diagonal almost perfectly on the calibration curve (`Brier = 0.1178`). Lowering its decision threshold from `0.50 → 0.30` on `2016` validation boosts `F1` by `+0.0459` (`0.5978 → 0.6437`) without altering probabilities.
 - **Default `HistGradientBoosting` beats raw Logistic Regression across every metric:** On the exact same raw columns, the tree booster adds **`+0.0527` PR-AUC** (`0.6982 → 0.7509`), **`+0.0263` ROC-AUC** (`0.8581 → 0.8844`), and cuts Log-Loss from `0.3770 → 0.3436` (`F1@0.36 = 0.6717`). That gap directly reflects native `NaN` splitting and automatic non-linear interactions.
 
-![Precision-Recall, ROC, and Calibration curves for Section 4 baselines](figures/fig4_1_baseline_curves.png)
+![Precision-Recall, ROC, and Calibration curves for Section 4 baselines](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig4_1_baseline_curves.png)
+
+*How to read this figure: In Panels A (`PR`) and B (`ROC`), curves closer to the **top-right / top-left** indicate stronger ranking; in Panel C (`Calibration`), curves closer to the dashed diagonal mean more reliable rain probabilities. Default `HistGradientBoosting` (green) leads raw `Logistic Regression` (blue) on ranking while both remain well calibrated.*
 
 ### 4.3 Physical Sanity Check: Logistic Regression Coefficients
 
@@ -297,7 +299,7 @@ Inspecting the largest standardized log-odds weights from our baseline Logistic 
 - **Collinearity hints at missing delta features:** Notice that `Pressure9am` takes a **positive** weight (`+0.866`) alongside `Pressure3pm`'s negative weight (`-1.223`). Together, $-1.223 P_{3\text{pm}} + 0.866 P_{9\text{am}}$ is mathematically equivalent to $-0.866(P_{3\text{pm}} - P_{9\text{am}}) - 0.357 P_{3\text{pm}}$—meaning Logistic Regression is already trying to reconstruct **intra-day pressure change**, which we will provide explicitly in Section 5.
 - **Missingness carries real signal:** `RainToday_Missing` carries a large positive weight (`+0.636`), confirming that missingness itself is informative rather than random—justifying explicit `<col>_is_missing` flags in Section 5. *(And between valid categories, `RainToday_No` at `-0.995` is `0.504` log-odds lower than `RainToday_Yes` at `-0.491`, preserving persistence.)*
 
-![Top standardized coefficients from Baseline Logistic Regression](figures/fig4_2_logreg_coefficients.png)
+![Top standardized coefficients from Baseline Logistic Regression](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig4_2_logreg_coefficients.png)
 
 ### 4.4 Early Regional Slice (`2016` Validation by Climate Zone)
 
@@ -352,7 +354,7 @@ We build causal day-$t$ features in five cumulative stages (`Stage 0 → Stage 4
 | **Stage 3: + Gap-Safe Lags** | HistGradientBoosting | `59` | `0.7579` | `0.8866` | `0.3401` | `0.1055` | `0.6811` (`0.325`) | `0.5757` |
 | **Stage 4: + Spatial Neighbors** | HistGradientBoosting | `67` | **`0.7700`** | **`0.8948`** | **`0.3304`** | **`0.1026`** | **`0.6899`** (`0.335`) | **`0.5892`** |
 
-![Controlled feature engineering ablation across Stages 0 to 4](figures/fig5_1_feature_ablation.png)
+![Controlled feature engineering ablation across Stages 0 to 4](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig5_1_feature_ablation.png)
 
 *Reading guide: In Panel A (`PR-AUC`), **higher is better**; in Panel B (`Log-Loss`), **lower is better**. Green (`HistGradientBoosting`) leads blue (`Logistic Regression`) in both panels while both models steadily improve from `S0` to `S4`.*
 
@@ -409,11 +411,11 @@ Because rain forecasts are consumed as probabilities—and because we address th
 - **Unweighted CatBoost is already tightly calibrated (`ECE = 0.0091`, `Brier = 0.0993`):** OOF Platt scaling leaves `Log-Loss` (`0.3195`) and `Brier` (`0.0993`) unchanged while trimming `PR-AUC` slightly (`0.7823 → 0.7820`), and OOF Isotonic hurts both `PR-AUC` (`0.7761`) and `Log-Loss` (`0.3213`) by introducing step-function ties. We therefore **keep raw unweighted CatBoost probabilities** without extra post-hoc calibration complexity.
 - **Class weighting hurts calibration without helping recall/F1:** As Panel B shows, `scale_pos_weight = 3.48` bows the red reliability curve sharply below the diagonal—inflating `Log-Loss` (`0.3195 → 0.3847`), worsening `ECE` over 13× (`0.0091 → 0.1220`), and shifting the optimal F1 threshold up to `0.640`—all while scoring slightly *lower* `PR-AUC` (`0.7792`) and `F1` (`0.6976`) than unweighted CatBoost at threshold `0.355`. Training on true class priors and tuning the decision threshold on `2016` validation is strictly better.
 
-![Tuned model comparison and probability calibration on 2016 validation](figures/fig6_1_model_selection_calibration.png)
+![Tuned model comparison and probability calibration on 2016 validation](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig6_1_model_selection_calibration.png)
 
 *How to read & interpret this figure:*
 - **Panel A (Model Ranking):** Longer horizontal bars indicate higher `PR-AUC` (better precision–recall trade-off across all thresholds). Every tuned gradient-boosted tree family surpasses `0.777` `PR-AUC` and outperforms Stage 4 Logistic Regression (`0.7461`), with **CatBoost** leading on `PR-AUC` (`0.7823`), `ROC-AUC` (`0.9023`), and `Log-Loss` (`0.3195`).
-- **Panel B (What the `Perfectly Calibrated` Line Means):** The dashed diagonal ($y = x$) represents an ideal forecaster whose predicted rain probabilities match real-world outcomes—for example, across all days given a `40%` forecast, it actually rains `40%` of the time. Unweighted CatBoost (green) and Stage 4 Logistic Regression (blue) track this diagonal closely (`ECE < 0.01`), so their probabilities are trustworthy out of the box. Curves **below** the diagonal **over-predict** rain: class-weighted CatBoost (red) bows sharply underneath—predicting around `62%` rain probability on days that actually rain only `~37%` of the time—destroying probability reliability (`ECE = 0.1220`) without improving ranking or F1.
+- **Panel B (What the `Perfectly Calibrated` Line Means):** The dashed 45° diagonal (where predicted probability equals the observed share of rainy days) represents an ideal probabilistic forecaster whose predicted rain probabilities match real-world outcomes—for example, across all days given a `40%` forecast, it actually rains `40%` of the time. Unweighted CatBoost (green) and Stage 4 Logistic Regression (blue) track this diagonal closely (`ECE < 0.01`), so their probabilities are trustworthy out of the box. Curves **below** the diagonal **over-predict** rain: class-weighted CatBoost (red) bows sharply underneath—predicting around `62%` rain probability on days that actually rain only `~37%` of the time—destroying probability reliability (`ECE = 0.1220`) without improving ranking or F1.
 
 ### 6.3 Final Candidates Locked for Held-Out `2017` Evaluation
 
@@ -463,7 +465,7 @@ Global averages can conceal localized blind spots across Australia's diverse cli
 | **Temperate Inland** | `2,762` (`16.62%`) | `0.6558` | `0.7073` | **`0.7526`** | `0.9148` | `0.0742` | `0.6743` | `0.6066` |
 | **Arid / Semi-Arid** | `1,219` (`8.86%`) | `0.5733` | `0.6150` | **`0.6238`** | `0.9157` | `0.0511` | `0.5758` | `0.5412` |
 
-![Regional and station-level generalization on 2017 test](figures/fig7_1_test2017_regional.png)
+![Regional and station-level generalization on 2017 test](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig7_1_test2017_regional.png)
 
 *How to read & interpret this figure:*
 - **Panel A (Regional Bars):** Taller bars represent higher `PR-AUC`. Both Stage 4 feature engineering (blue vs. gray) and non-linear CatBoost modeling (green vs. blue) deliver consistent improvements in **every** Australian climate zone—not just wet coastal stations.
@@ -474,7 +476,7 @@ Global averages can conceal localized blind spots across Australia's diverse cli
 
 To verify that CatBoost learned genuine atmospheric physics rather than spurious correlations, we computed exact native TreeSHAP values across all `8,466` rows of the `2017` test set ([section7_shap_top20.csv](results/section7_shap_top20.csv)):
 
-![CatBoost exact TreeSHAP interpretability on 2017 test](figures/fig7_2_shap_interpretability.png)
+![CatBoost exact TreeSHAP interpretability on 2017 test](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig7_2_shap_interpretability.png)
 
 *How to read & interpret this figure:*
 - **Panel A (Global Driver Ranking):** Longer horizontal bars mean a feature exerts a stronger average pull (higher mean `|SHAP|` in log-odds) on CatBoost's next-day rain predictions, color-coded by whether the feature is a raw measurement, gap-safe lag, or spatial neighbor signal.
@@ -500,7 +502,7 @@ Finally, we audit *where* CatBoost (`threshold = 0.355`) still makes mistakes by
 | **`2.6–10.0 mm` (Moderate / `"Yes"`)** | `737` | `227` (`0 FP / 227 FN`) | `30.8%` | `0.549` |
 | **`> 10.0 mm` (Heavy / `"Yes"`)** | `572` | `89` (`0 FP / 89 FN`) | `15.6%` | `0.698` |
 
-![CatBoost failure-mode analysis and out-of-time calibration on 2017 test](figures/fig7_3_error_analysis.png)
+![CatBoost failure-mode analysis and out-of-time calibration on 2017 test](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig7_3_error_analysis.png)
 
 *How to read & interpret this figure:*
 - **Panel A (Error Rate by Rainfall Magnitude):** Taller bars show where misclassifications occur. Errors spike dramatically right around the dataset's binary `1.0 mm` cutoff (`0.1–1.0 mm` trace drizzle vs. `1.1–2.5 mm` light rain), while genuinely dry days (`0.0 mm`) and heavy storms (`> 10.0 mm`) are separated much more cleanly.

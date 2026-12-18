@@ -18,8 +18,9 @@ import seaborn as sns
 
 warnings.filterwarnings("ignore")
 
-DATA_PATH = Path("weatherAUS.csv")
-FIG_DIR = Path("figures")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT_DIR / "weatherAUS.csv"
+FIG_DIR = ROOT_DIR / "figures"
 DPI = 180
 
 
