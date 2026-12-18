@@ -7,7 +7,7 @@
       "params": {
         "C": 1.0
       },
-      "best_thresh": 0.295,
+      "best_thresh": 0.37,
       "val_pr_auc": 0.7461
     },
     "HistGradientBoosting": {

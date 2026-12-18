@@ -4,21 +4,6 @@
 
 ---
 
-## Progress Tracker
-
-| Section | Topic | Code / Artifacts Needed | Status |
-| :--- | :--- | :--- | :--- |
-| **1** | Introduction & Problem Framing | Dataset schema verified | Done |
-| **2** | Exploratory Data Analysis (EDA): Hidden Traps & Predictive Signal | [01_eda.py](scripts/01_eda.py) + 6 figures | Done |
-| **3** | Experimental Design, Validation & Core Cleaning | [data_prep.py](src/data_prep.py), [metrics.py](src/metrics.py), [02_verify_split.py](scripts/02_verify_split.py) + 1 figure | Done |
-| **4** | Baselines on Raw Cleaned Features | [03_baselines.py](scripts/03_baselines.py), [section4_baselines_val2016.csv](results/section4_baselines_val2016.csv) + 2 figures | Done |
-| **5** | Feature Engineering & Model-Specific Preprocessing | [features.py](src/features.py), [04_feature_engineering.py](scripts/04_feature_engineering.py), [section5_ablation_val2016.csv](results/section5_ablation_val2016.csv) + 1 figure | Done |
-| **6** | Model Selection, Tuning & Calibration | [05_model_tuning_calibration.py](scripts/05_model_tuning_calibration.py), [section6_model_selection_val2016.csv](results/section6_model_selection_val2016.csv) + 1 figure | Done |
-| **7** | Final Evaluation, Regional Breakdown & Error Analysis | [06_final_test_evaluation.py](scripts/06_final_test_evaluation.py), [section7_test2017_leaderboard.csv](results/section7_test2017_leaderboard.csv) + 4 CSVs + 3 figures | Done |
-| **8** | Limitations, Extensions & Key Takeaways | Complete synthesis, roadmap & reproducibility guide | Done |
-
----
-
 ## 1. Introduction & Problem Framing
 
 ### 1.1 Motivation & Forecasting Challenges
@@ -59,8 +44,16 @@ df = pd.read_csv("weatherAUS.csv", parse_dates=["Date"])
 assert "RISK_MM" not in df.columns, "Unexpected future-leaking column RISK_MM"
 
 sample_cols = [
-    "Date", "Location", "MinTemp", "MaxTemp", "Rainfall",
-    "Sunshine", "Humidity3pm", "Pressure3pm", "RainToday", "RainTomorrow",
+    "Date",
+    "Location",
+    "MinTemp",
+    "MaxTemp",
+    "Rainfall",
+    "Sunshine",
+    "Humidity3pm",
+    "Pressure3pm",
+    "RainToday",
+    "RainTomorrow",
 ]
 print(df[sample_cols].head(5).to_string(index=False))
 ```
@@ -258,12 +251,36 @@ We evaluate four progressively stronger reference points, all fit strictly on `T
 
 ```python
 # Minimal Train-only preprocessing pipeline so raw cleaned features can feed Logistic Regression
-preprocessor = ColumnTransformer([
-    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), NUM_COLS),
-    ("cat", Pipeline([("imp", SimpleImputer(strategy="constant", fill_value="Missing")),
-                      ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), CAT_COLS),
-])
-logreg_pipe = Pipeline([("prep", preprocessor), ("clf", LogisticRegression(max_iter=1000, random_state=42))])
+preprocessor = ColumnTransformer(
+    [
+        (
+            "num",
+            Pipeline(
+                [("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]
+            ),
+            NUM_COLS,
+        ),
+        (
+            "cat",
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="constant", fill_value="Missing")),
+                    (
+                        "ohe",
+                        OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                    ),
+                ]
+            ),
+            CAT_COLS,
+        ),
+    ]
+)
+logreg_pipe = Pipeline(
+    [
+        ("prep", preprocessor),
+        ("clf", LogisticRegression(max_iter=1000, random_state=42)),
+    ]
+)
 ```
 
 4. **Baseline 2 — Default `HistGradientBoostingClassifier`:** Trains `scikit-learn`'s histogram gradient-boosted tree on the exact same `23` raw columns with **zero imputation or scaling**, letting the tree learn native missing-value splits and native categorical splits directly from `Train`.
@@ -345,9 +362,9 @@ We build causal day-$t$ features in five cumulative stages (`Stage 0 → Stage 4
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Stage 0: Raw Cleaned (Sec 4)** | Logistic Regression | `121` | `0.6982` | `0.8581` | `0.3770` | `0.1178` | `0.6437` (`0.300`) | `0.5242` |
 | **Stage 1: + Model-Specific Prep** | Logistic Regression | `106` | `0.7050` | `0.8607` | `0.3736` | `0.1165` | `0.6446` (`0.340`) | `0.5284` |
-| **Stage 2: + Deltas & Season** | Logistic Regression | `317` | `0.7351` | `0.8784` | `0.3530` | `0.1099` | `0.6685` (`0.310`) | `0.5565` |
-| **Stage 3: + Gap-Safe Lags** | Logistic Regression | `343` | `0.7399` | `0.8813` | `0.3494` | `0.1086` | `0.6711` (`0.270`) | `0.5585` |
-| **Stage 4: + Spatial Neighbors** | Logistic Regression | `357` | **`0.7461`** | **`0.8869`** | **`0.3433`** | **`0.1069`** | **`0.6771`** (`0.295`) | **`0.5677`** |
+| **Stage 2: + Deltas & Season** | Logistic Regression | `317` | `0.7350` | `0.8783` | `0.3530` | `0.1099` | `0.6688` (`0.325`) | `0.5582` |
+| **Stage 3: + Gap-Safe Lags** | Logistic Regression | `343` | `0.7398` | `0.8813` | `0.3495` | `0.1086` | `0.6710` (`0.335`) | `0.5627` |
+| **Stage 4: + Spatial Neighbors** | Logistic Regression | `357` | **`0.7461`** | **`0.8869`** | **`0.3433`** | **`0.1069`** | **`0.6769`** (`0.370`) | **`0.5745`** |
 | **Stage 0: Raw Cleaned (Sec 4)** | HistGradientBoosting | `23` | `0.7509` | `0.8844` | `0.3436` | `0.1070` | `0.6717` (`0.360`) | `0.5673` |
 | **Stage 1: + Model-Specific Prep** | HistGradientBoosting | `36` | `0.7486` | `0.8838` | `0.3446` | `0.1072` | `0.6737` (`0.320`) | `0.5652` |
 | **Stage 2: + Deltas & Season** | HistGradientBoosting | `46` | `0.7558` | `0.8868` | `0.3407` | `0.1061` | `0.6760` (`0.340`) | `0.5699` |
@@ -360,8 +377,8 @@ We build causal day-$t$ features in five cumulative stages (`Stage 0 → Stage 4
 
 ### 5.3 What Actually Moved the Needle (and What Didn't)
 
-1. **Feature engineering transformed Logistic Regression (`+0.0479` PR-AUC):** Moving from Stage 0 to Stage 4 lifted Logistic Regression's `PR-AUC` from `0.6982 → 0.7461` (`+0.0479`), cut `Log-Loss` from `0.3770 → 0.3433`, and lifted `ROC-AUC` (`0.8869`) slightly past the **un-engineered Stage 0 `HistGradientBoosting` tree (`0.8844`)**. In **Arid / Semi-Arid** regions at Stage 4, engineered Logistic Regression (`PR-AUC = 0.6982`, `ROC-AUC = 0.9145`) even edges out default `HistGradientBoosting` (`PR-AUC = 0.6957`, `ROC-AUC = 0.9131`).
-2. **Stage 2 (`+0.0301` PR-AUC) was Logistic Regression's single biggest breakthrough:** Giving the linear model explicit `Location × Season`, `Location × Wind3pm`, and intra-day deltas fixed the exact regional interaction blindness diagnosed in Sections 2 and 4.
+1. **Feature engineering transformed Logistic Regression (`+0.0479` PR-AUC):** Moving from Stage 0 to Stage 4 lifted Logistic Regression's `PR-AUC` from `0.6982 → 0.7461` (`+0.0479`), cut `Log-Loss` from `0.3770 → 0.3433`, and lifted `ROC-AUC` (`0.8869`) slightly past the **un-engineered Stage 0 `HistGradientBoosting` tree (`0.8844`)**. In **Arid / Semi-Arid** regions at Stage 4, engineered Logistic Regression (`PR-AUC = 0.6978`, `ROC-AUC = 0.9143`) even edges out default `HistGradientBoosting` (`PR-AUC = 0.6957`, `ROC-AUC = 0.9131`).
+2. **Stage 2 (`+0.0300` PR-AUC) was Logistic Regression's single biggest breakthrough:** Giving the linear model explicit `Location × Season`, `Location × Wind3pm`, and intra-day deltas fixed the exact regional interaction blindness diagnosed in Sections 2 and 4.
 3. **Stage 1 wind vectors alone slightly hurt `HistGradientBoosting` (`0.7509 → 0.7486`):** Because tree splits already handle raw 16-point compass categories natively, adding 12 redundant `(sin, cos, u, v)` wind columns diluted default tree splits—confirming why tree models shouldn't blindly inherit linear feature encodings.
 4. **Stage 4 spatial neighbors gave `HistGradientBoosting` its largest jump (`+0.0121` PR-AUC):** Adding `Latitude`/`Longitude` and same-day IDW neighbor conditions lifted `HistGradientBoosting` from `0.7579 → 0.7700` PR-AUC (`0.8948` ROC-AUC, `0.3304` Log-Loss, `0.6899` F1)—reflecting the regional synoptic weather patterns (`nbr_Pressure3pm`, `nbr_Humidity3pm`, `nbr_Sunshine`) that single-station rows miss.
 
@@ -387,7 +404,7 @@ We then ran targeted hyperparameter sweeps across all five families (`C` regular
 | **LightGBM** | `n_est=722, num_leaves=63, min_child=60, colsample=0.75, l2=5.0, lr=0.03` | `0.7808` | `0.9012` | `0.3219` | `0.1001` | `0.0150` | `0.6949` (`0.340`) | `0.5964` |
 | **XGBoost** | `n_est=1113, max_depth=6, min_child_wt=30, colsample=0.75, l2=5.0, lr=0.03` | `0.7800` | `0.9006` | `0.3222` | `0.1004` | `0.0122` | `0.6956` (`0.365`) | `0.5996` |
 | **HistGradientBoosting** | `max_leaf_nodes=63, min_samples_leaf=50, l2=2.0, lr=0.03` | `0.7774` | `0.8992` | `0.3247` | `0.1010` | `0.0116` | `0.6913` (`0.300`) | `0.5882` |
-| **Logistic Regression (Stage 4)** | `C=1.0` (`L2`) | `0.7461` | `0.8869` | `0.3433` | `0.1069` | `0.0099` | `0.6771` (`0.295`) | `0.5677` |
+| **Logistic Regression (Stage 4)** | `C=1.0` (`L2`) | `0.7461` | `0.8869` | `0.3433` | `0.1069` | `0.0096` | `0.6769` (`0.370`) | `0.5745` |
 
 Three takeaways stand out from Table 6.1:
 - **Tuning boosted `HistGradientBoosting` by `+0.0074` PR-AUC (`0.7700 → 0.7774`)** simply by lowering the learning rate (`0.10 → 0.03`), increasing `max_leaf_nodes` (`31 → 63`), and adding L2 leaf regularization (`2.0`).
@@ -406,7 +423,7 @@ Because rain forecasts are consumed as probabilities—and because we address th
 | **CatBoost + 5-fold OOF Platt** | `0.7820` | `0.9022` | `0.3195` | `0.0993` | `0.0066` | `0.6993` (`0.350`) |
 | **CatBoost + 5-fold OOF Isotonic** | `0.7761` | `0.9007` | `0.3213` | `0.0995` | **`0.0038`** | `0.6982` (`0.315`) |
 | **CatBoost (`scale_pos_weight=3.48`)** | `0.7792` | `0.9020` | `0.3847` | `0.1230` | `0.1220` | `0.6976` (`0.640`) |
-| **LogReg Stage 4 (`class_weight="balanced"`)** | `0.7435` | `0.8873` | `0.4293` | `0.1369` | `0.1440` | `0.6765` (`0.635`) |
+| **LogReg Stage 4 (`class_weight="balanced"`)** | `0.7433` | `0.8873` | `0.4291` | `0.1368` | `0.1439` | `0.6770` (`0.635`) |
 
 - **Unweighted CatBoost is already tightly calibrated (`ECE = 0.0091`, `Brier = 0.0993`):** OOF Platt scaling leaves `Log-Loss` (`0.3195`) and `Brier` (`0.0993`) unchanged while trimming `PR-AUC` slightly (`0.7823 → 0.7820`), and OOF Isotonic hurts both `PR-AUC` (`0.7761`) and `Log-Loss` (`0.3213`) by introducing step-function ties. We therefore **keep raw unweighted CatBoost probabilities** without extra post-hoc calibration complexity.
 - **Class weighting hurts calibration without helping recall/F1:** As Panel B shows, `scale_pos_weight = 3.48` bows the red reliability curve sharply below the diagonal—inflating `Log-Loss` (`0.3195 → 0.3847`), worsening `ECE` over 13× (`0.0091 → 0.1220`), and shifting the optimal F1 threshold up to `0.640`—all while scoring slightly *lower* `PR-AUC` (`0.7792`) and `F1` (`0.6976`) than unweighted CatBoost at threshold `0.355`. Training on true class priors and tuning the decision threshold on `2016` validation is strictly better.
@@ -423,7 +440,7 @@ We freeze all hyperparameters, calibration choices, and decision thresholds in [
 
 1. **Persistence (`RainToday`)** — non-ML meteorological lower bound (`threshold = 0.40`).
 2. **Logistic Regression (Section 4 Raw Baseline)** — `C = 1.0`, raw `23`-feature minimal pipeline (`threshold = 0.300`).
-3. **Logistic Regression (Stage 4 Engineered)** — `C = 1.0`, `357`-feature pipeline with hurdle `log1p`, `(Location, Month)` medians, missingness flags, and `Location × Season/Wind` interactions (`threshold = 0.295`).
+3. **Logistic Regression (Stage 4 Engineered)** — `C = 1.0`, `357`-feature pipeline with hurdle `log1p`, `(Location, Month)` medians, missingness flags, and `Location × Season/Wind` interactions (`threshold = 0.370`).
 4. **LightGBM (Stage 4 Tuned)** — strong fast GBDT runner-up (`n_estimators = 722`, `num_leaves = 63`, `lr = 0.03`, `threshold = 0.340`).
 5. **CatBoost (Stage 4 Tuned, Primary Champion)** — `iterations = 1314`, `depth = 8`, `l2_leaf_reg = 12.0`, `learning_rate = 0.04`, unweighted calibrated probabilities (`threshold = 0.355`).
 
@@ -442,13 +459,13 @@ With all hyperparameters, calibration choices, and decision thresholds frozen in
 | **Dummy Always `"No"`** | `0.500` | `0.2082` | `0.5000` | `0.5125` | `0.1652` | `0.0169` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.7918` |
 | **Persistence (`RainToday`)** | `0.400` | `0.3324` | `0.6688` | `0.4637` | `0.1468` | `0.0126` | `0.4743` | `0.3325` | `0.4646` | `0.4844` | `0.7764` |
 | **LogReg (Raw)** | `0.300` | `0.6725` | `0.8643` | `0.3479` | `0.1081` | `0.0126` | `0.6143` | `0.5088` | `0.5937` | `0.6364` | `0.8336` |
-| **LogReg (Stage 4)** | `0.295` | `0.7252` | `0.8908` | `0.3172` | `0.0972` | **`0.0064`** | `0.6596` | `0.5636` | `0.6086` | **`0.7198`** | `0.8453` |
-| **LightGBM (Stage 4)** | `0.340` | `0.7664` | `0.9080` | `0.2928` | `0.0901` | `0.0090` | **`0.6890`** | **`0.6042`** | `0.6665` | `0.7130` | `0.8659` |
-| **CatBoost (Stage 4)** | `0.355` | **`0.7686`** | **`0.9086`** | **`0.2917`** | **`0.0892`** | `0.0070` | `0.6885` | `0.6041` | **`0.6697`** | `0.7085` | **`0.8665`** |
+| **LogReg (Stage 4)** | `0.370` | `0.7262` | `0.8910` | `0.3170` | `0.0971` | `0.0075` | `0.6590` | `0.5706` | `0.6659` | `0.6523` | `0.8594` |
+| **LightGBM (Stage 4)** | `0.340` | `0.7664` | `0.9080` | `0.2928` | `0.0901` | `0.0090` | **`0.6890`** | **`0.6042`** | `0.6665` | **`0.7130`** | `0.8659` |
+| **CatBoost (Stage 4)** | `0.355` | **`0.7686`** | **`0.9086`** | **`0.2917`** | **`0.0892`** | **`0.0070`** | `0.6885` | `0.6041` | **`0.6697`** | `0.7085` | **`0.8665`** |
 
 Three held-out findings confirm that every design step from Sections 3–6 generalizes forward in time:
 
-1. **Consistent cumulative gains from baselines to spatio-temporal GBDTs:** On unseen `2017` dates, **CatBoost (Stage 4)** delivers **`+0.4362` PR-AUC** over Meteorological Persistence (`0.3324 → 0.7686`), **`+0.0961` PR-AUC** over raw-feature Logistic Regression (`0.6725 → 0.7686`), and **`+0.0434` PR-AUC** over our heavily engineered Stage 4 Logistic Regression (`0.7252 → 0.7686`).
+1. **Consistent cumulative gains from baselines to spatio-temporal GBDTs:** On unseen `2017` dates, **CatBoost (Stage 4)** delivers **`+0.4362` PR-AUC** over Meteorological Persistence (`0.3324 → 0.7686`), **`+0.0961` PR-AUC** over raw-feature Logistic Regression (`0.6725 → 0.7686`), and **`+0.0424` PR-AUC** over our heavily engineered Stage 4 Logistic Regression (`0.7262 → 0.7686`).
 2. **Independent GBDT families converge tightly:** **LightGBM (Stage 4)** finishes in a virtual dead heat (`PR-AUC = 0.7664`, `ROC-AUC = 0.9080`, `F1 = 0.6890`, `MCC = 0.6042`), confirming that the Stage 4 spatio-temporal features—not library-specific quirks—drive performance.
 3. **Why `PR-AUC` shifts slightly between `2016` and `2017` while all other metrics improve:** Compared to `2016` validation (`PR-AUC = 0.7823`, `ROC-AUC = 0.9023`, `Log-Loss = 0.3195`, `Brier = 0.0993`), `2017` CatBoost actually improves on `ROC-AUC` (`0.9086`), `Log-Loss` (`0.2917`), and `Brier` (`0.0892`). Because `2017` spans a 6-month January–June window with a lower baseline rain rate (`20.82%` vs. `23.89%` in full-year `2016`), `PR-AUC` scales down naturally with positive class prevalence.
 
@@ -460,16 +477,16 @@ Global averages can conceal localized blind spots across Australia's diverse cli
 
 | Climate Zone | Rows (`Rain %`) | LogReg (Raw) PR-AUC | LogReg (Stage 4) PR-AUC | CatBoost (Stage 4) PR-AUC | CatBoost ROC-AUC | CatBoost Brier | CatBoost F1 | CatBoost MCC |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Tropical / Subtropical** | `1,036` (`29.83%`) | `0.7415` | `0.7956` | **`0.8087`** | `0.8957` | `0.1156` | `0.7147` | `0.5839` |
-| **Temperate Coastal** | `3,449` (`25.72%`) | `0.6679` | `0.7234` | **`0.7787`** | `0.8940` | `0.1067` | `0.6989` | `0.5927` |
-| **Temperate Inland** | `2,762` (`16.62%`) | `0.6558` | `0.7073` | **`0.7526`** | `0.9148` | `0.0742` | `0.6743` | `0.6066` |
-| **Arid / Semi-Arid** | `1,219` (`8.86%`) | `0.5733` | `0.6150` | **`0.6238`** | `0.9157` | `0.0511` | `0.5758` | `0.5412` |
+| **Tropical / Subtropical** | `1,036` (`29.83%`) | `0.7415` | `0.7972` | **`0.8087`** | `0.8957` | `0.1156` | `0.7147` | `0.5839` |
+| **Temperate Coastal** | `3,449` (`25.72%`) | `0.6679` | `0.7237` | **`0.7787`** | `0.8940` | `0.1067` | `0.6989` | `0.5927` |
+| **Temperate Inland** | `2,762` (`16.62%`) | `0.6558` | `0.7082` | **`0.7526`** | `0.9148` | `0.0742` | `0.6743` | `0.6066` |
+| **Arid / Semi-Arid** | `1,219` (`8.86%`) | `0.5733` | `0.6148` | **`0.6238`** | `0.9157` | `0.0511` | `0.5758` | `0.5412` |
 
 ![Regional and station-level generalization on 2017 test](https://raw.githubusercontent.com/Minhhoang2606/rain-forecasting-australia/main/figures/fig7_1_test2017_regional.png)
 
 *How to read & interpret this figure:*
 - **Panel A (Regional Bars):** Taller bars represent higher `PR-AUC`. Both Stage 4 feature engineering (blue vs. gray) and non-linear CatBoost modeling (green vs. blue) deliver consistent improvements in **every** Australian climate zone—not just wet coastal stations.
-- **Panel B (Station Parity Scatter):** Each dot is one of the `49` weather stations comparing Stage 4 Logistic Regression (horizontal axis) against CatBoost (vertical axis). Any station **above** the dashed diagonal line (`42 / 49` stations) is one where CatBoost outperformed the engineered linear model, with the largest gains appearing in coastal/inland temperate sites (`Sale` `+0.1452`, `Melbourne` `+0.1221`, `Williamtown` `+0.1216`, `CoffsHarbour` `+0.1129`, `Albury` `+0.1125`).
+- **Panel B (Station Parity Scatter):** Each dot is one of the `49` weather stations comparing Stage 4 Logistic Regression (horizontal axis) against CatBoost (vertical axis). Any station **above** the dashed diagonal line (`39 / 49` stations) is one where CatBoost outperformed the engineered linear model, with the largest gains appearing in coastal/inland temperate sites (`Sale` `+0.1371`, `Williamtown` `+0.1201`, `Melbourne` `+0.1196`, `Albury` `+0.1146`, `CoffsHarbour` `+0.1097`).
 - **Two important edge cases visible in Panel B:** First, arid **`AliceSprings`** sits near `PR-AUC = 0.3821` strictly because rain occurred on only `4.09%` of Jan–Jun `2017` days (`ROC-AUC` is actually `0.9373` with `Brier = 0.0349`). Second, across the **`19` stations with `100%` missing local `Sunshine`**, CatBoost achieves a higher mean `PR-AUC` (`0.7838`, `ROC-AUC = 0.9109`, `F1 = 0.6857`) than across the `30` `Sunshine`-equipped stations (`0.7364`, `ROC-AUC = 0.8990`, `F1 = 0.6601`), proving that same-day spatial neighbor features cleanly bridge missing station sensors.
 
 ### 7.3 Model Interpretability: Exact TreeSHAP on `2017` Test
@@ -511,7 +528,7 @@ Finally, we audit *where* CatBoost (`threshold = 0.355`) still makes mistakes by
 Taken together, Table 7.3 and Figure 7.3 reveal the physical ceiling of binary next-day classification:
 
 - **Borderline drizzle near `1.0 mm` dominates total errors:** The two narrow bins straddling the binary threshold (`0.1–2.5 mm`) represent only **`18.3%` of days** (`1,522 / 8,323`) yet generate **`43.0%` of all mistakes** (`479 / 1,115` total errors). Mean predicted probabilities rise smoothly and sensibly with rainfall intensity (`0.094 → 0.243 → 0.433 → 0.549 → 0.698`), meaning the model recognizes uncertainty on marginal drizzle days rather than failing randomly.
-- **Zero-drift out-of-time calibration:** Unweighted **CatBoost** (`ECE = 0.0070`, `Brier = 0.0892`), **Stage 4 Logistic Regression** (`ECE = 0.0064`), and **LightGBM** (`ECE = 0.0090`) all preserve sub-`0.01` calibration error on unseen `2017` dates—making the raw probability output directly usable for risk-aware forecasting thresholds.
+- **Zero-drift out-of-time calibration:** Unweighted **CatBoost** (`ECE = 0.0070`, `Brier = 0.0892`), **Stage 4 Logistic Regression** (`ECE = 0.0075`), and **LightGBM** (`ECE = 0.0090`) all preserve sub-`0.01` calibration error on unseen `2017` dates—making the raw probability output directly usable for risk-aware forecasting thresholds.
 
 ---
 
@@ -541,9 +558,9 @@ Taken together, Table 7.3 and Figure 7.3 reveal the physical ceiling of binary n
 | **Dummy Always `"No"`** | `0.2082` | `0.5000` | `0.5125` | `0.1652` | `0.0169` | `0.0000` | `79.2%` accuracy masks `0%` rain detection |
 | **Persistence (`RainToday`)** | `0.3324` | `0.6688` | `0.4637` | `0.1468` | `0.0126` | `0.4743` | Day-to-day weather inertia benchmark |
 | **LogReg (Raw Baseline)** | `0.6725` | `0.8643` | `0.3479` | `0.1081` | `0.0126` | `0.6143` | Clean raw linear baseline doubles Persistence |
-| **LogReg (Stage 4 Engineered)** | `0.7252` | `0.8908` | `0.3172` | `0.0972` | **`0.0064`** | `0.6596` | `log1p`, deltas & `Location` interactions unlock `+0.0527` |
+| **LogReg (Stage 4 Engineered)** | `0.7262` | `0.8910` | `0.3170` | `0.0971` | `0.0075` | `0.6590` | `log1p`, deltas & `Location` interactions unlock `+0.0537` |
 | **LightGBM (Stage 4 Tuned)** | `0.7664` | `0.9080` | `0.2928` | `0.0901` | `0.0090` | **`0.6890`** | Independent GBDT matches tuned performance |
-| **CatBoost (Stage 4 Champion)** | **`0.7686`** | **`0.9086`** | **`0.2917`** | **`0.0892`** | `0.0070` | `0.6885` | Native categoricals + Stage 4 spatial features win |
+| **CatBoost (Stage 4 Champion)** | **`0.7686`** | **`0.9086`** | **`0.2917`** | **`0.0892`** | **`0.0070`** | `0.6885` | Native categoricals + Stage 4 spatial features win |
 
 **7-Point Checklist for Spatio-Temporal Tabular ML:**
 
@@ -553,7 +570,7 @@ Taken together, Table 7.3 and Figure 7.3 reveal the physical ceiling of binary n
 4. **Benchmark domain and linear baselines on raw cleaned features first:** Establish Meteorological Persistence and a minimal `LogisticRegression` pipeline before engineering features.
 5. **Tailor features per model family and verify via ablation:** Apply `log1p` + hurdle indicators and explicit `Location` interactions for linear models, while letting GBDTs leverage raw scales and adding cross-station IDW spatial context (`nbr_Sunshine` #2 SHAP overall).
 6. **Train on true class priors, tune thresholds—not `scale_pos_weight`:** Inverse class weighting ruined probability calibration (`ECE` `0.0091 → 0.1220`) without helping `PR-AUC` or `F1`; unweighted models remained tightly calibrated out-of-time (`ECE = 0.0070` in `2017`).
-7. **Disaggregate final evaluation beyond one global number:** Report `PR-AUC`, calibration, regional climate slices, station parity (`42/49` wins), missing-sensor generalization (`0.7838` mean `PR-AUC` without local `Sunshine`), exact TreeSHAP drivers, and target-boundary error buckets.
+7. **Disaggregate final evaluation beyond one global number:** Report `PR-AUC`, calibration, regional climate slices, station parity (`39/49` wins), missing-sensor generalization (`0.7838` mean `PR-AUC` without local `Sunshine`), exact TreeSHAP drivers, and target-boundary error buckets.
 
 ### 8.4 Reproducibility Guide
 

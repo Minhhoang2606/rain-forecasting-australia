@@ -263,13 +263,18 @@ class LinearInteractionEncoder(BaseEstimator, TransformerMixin):
         self.include_wind = include_wind
 
     def fit(self, X: pd.DataFrame, y=None):
-        """Freeze Location categories from Train."""
+        """Freeze Location categories and Train-only wind vector scales."""
         self.ohe_ = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
         self.ohe_.fit(X[["Location"]])
+        self.wind_stds_: dict[str, float] = {}
+        if self.include_wind and {"WindDir3pm_u", "WindDir3pm_v"}.issubset(X.columns):
+            for col in ("WindDir3pm_u", "WindDir3pm_v"):
+                vals = X[col].fillna(0.0).to_numpy()
+                self.wind_stds_[col] = float(np.nanstd(vals)) or 1.0
         return self
 
     def transform(self, X: pd.DataFrame) -> np.ndarray:
-        """Multiply one-hot Location indicators by cyclical Season and 3pm wind components."""
+        """Multiply one-hot Location indicators by cyclical Season and frozen-scaled 3pm wind components."""
         loc_mat = self.ohe_.transform(X[["Location"]])
         blocks = []
         if self.include_season and {"doy_sin", "doy_cos"}.issubset(X.columns):
@@ -279,6 +284,6 @@ class LinearInteractionEncoder(BaseEstimator, TransformerMixin):
         if self.include_wind and {"WindDir3pm_u", "WindDir3pm_v"}.issubset(X.columns):
             for col in ("WindDir3pm_u", "WindDir3pm_v"):
                 vals = X[col].fillna(0.0).to_numpy()
-                std = float(np.nanstd(vals)) or 1.0
+                std = self.wind_stds_.get(col, 1.0)
                 blocks.append(loc_mat * (vals / std)[:, None])
         return np.hstack(blocks) if blocks else np.empty((len(X), 0), dtype=float)
